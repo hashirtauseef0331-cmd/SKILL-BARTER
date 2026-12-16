@@ -1,0 +1,10 @@
+{
+  "name": "skillbarter-midterm",
+  "version": "1.0.0",
+  "description": "SkillBarter — Fast, Submission-Ready Full-Stack MVC App (HTML/CSS/JS + Node.js/Express + SQLite)",
+  "scripts": {
+    "install:backend": "npm --prefix backend install",
+    "start": "node backend/server.js",
+    "dev": "npm --prefix backend run dev"
+  }
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillBarter — Time-Banking &amp; Skill Exchange</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Sticky Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <div class="brand-badge">SB</div>
+        <span>SkillBarter</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-tab active" data-tab="marketplace">Marketplace</button>
+        <button class="nav-tab auth-only hidden" data-tab="bookings">My Bookings</button>
+        <button class="nav-tab auth-only hidden" data-tab="ledger">Credit Ledger</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div id="guest-actions">
+          <button class="btn btn-primary btn-sm" id="btn-open-auth">Sign In / Join (3 Free Credits)</button>
+        </div>
+
+        <div id="user-actions" class="hidden nav-actions-group">
+          <div class="credit-pill" id="nav-credits" title="Available Time Credits">⏱ 0.00 Credits</div>
+          <div class="escrow-pill hidden" id="nav-escrow" title="Credits locked in escrow">🔒 0.00 Escrow</div>
+          <button class="btn btn-primary btn-sm" id="btn-open-skill">+ Offer Skill</button>
+          <button class="btn btn-secondary btn-sm" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: MARKETPLACE -->
+    <section id="tab-marketplace" class="tab-panel active">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <span class="hero-eyebrow">⏱ Zero-Money Peer Learning</span>
+          <h1>Trade Skills, Not Money.</h1>
+          <p>
+            Teach an hour of what you know to earn Time Credits, then spend them to learn anything from peers. Every booking is protected by ACID SQLite Escrow.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" id="hero-cta-btn">Get Started — 3.00 Free Credits</button>
+            <button class="btn btn-secondary" id="hero-explore-btn">Explore Skills ↓</button>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-box">
+            <strong id="stat-skills-count">0</strong>
+            <span>Live Skills</span>
+          </div>
+          <div class="stat-box">
+            <strong>1h = 1 Cr</strong>
+            <span>Fair Rate</span>
+          </div>
+          <div class="stat-box">
+            <strong>100%</strong>
+            <span>Escrow Safe</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="how-it-works">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <div>
+            <h3>Join with 3 Free Credits</h3>
+            <p>Create your account in seconds and immediately receive 3.00 Time Credits.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <div>
+            <h3>Book or Teach Skills</h3>
+            <p>Pick a mentor&apos;s available date &amp; time, or publish your own schedule.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <div>
+            <h3>Escrow Protected</h3>
+            <p>Credits lock until completion—refunded instantly if cancelled or rejected.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters-bar" id="marketplace-anchor">
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search skills, topics, or mentors..."
+            autocomplete="off"
+          />
+          <button type="button" id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
+        </div>
+
+        <div class="category-pills" id="category-pills">
+          <button class="cat-pill active" data-cat="All">All</button>
+          <button class="cat-pill" data-cat="Programming">Programming</button>
+          <button class="cat-pill" data-cat="Design">Design</button>
+          <button class="cat-pill" data-cat="Languages">Languages</button>
+          <button class="cat-pill" data-cat="Music">Music</button>
+          <button class="cat-pill" data-cat="Academics">Academics</button>
+          <button class="cat-pill" data-cat="Other">Other</button>
+        </div>
+      </div>
+
+      <div id="skills-grid" class="skills-grid"></div>
+      <div id="skills-empty" class="empty-state hidden">
+        No skills match your filter. Try clearing the search or offer your own skill!
+      </div>
+    </section>
+
+    <!-- TAB 2: MY BOOKINGS -->
+    <section id="tab-bookings" class="tab-panel hidden">
+      <div class="panel" style="margin-top: 28px;">
+        <div class="panel-header">
+          <div>
+            <h2>My Sessions &amp; Escrow Status</h2>
+            <p class="panel-sub">Manage your learning bookings and incoming mentor requests.</p>
+          </div>
+          <div class="category-pills" id="booking-filter-pills">
+            <button class="cat-pill active" data-filter="ALL">All</button>
+            <button class="cat-pill" data-filter="LEARNING">Learning</button>
+            <button class="cat-pill" data-filter="TEACHING">Teaching</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="bookings-table">
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>Role</th>
+                <th>With</th>
+                <th>Scheduled</th>
+                <th>Credits</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+        <div id="bookings-empty" class="empty-state hidden">
+          No bookings yet. Explore the marketplace to book your first session!
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CREDIT LEDGER -->
+    <section id="tab-ledger" class="tab-panel hidden">
+      <div class="panel" style="margin-top: 28px;">
+        <div class="panel-header">
+          <div>
+            <h2>Time-Credit Ledger</h2>
+            <p class="panel-sub">Complete SQLite audit trail of every credit bonus, escrow hold, refund, and earning.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="ledger-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th style="text-align: right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+        <div id="ledger-empty" class="empty-state hidden">
+          No transactions recorded yet.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      SkillBarter &mdash; Built with HTML, CSS, JavaScript, Node.js/Express (MVC) &amp; SQLite
+    </div>
+  </footer>
+
+  <!-- MODAL: AUTH (Login / Register) -->
+  <div id="modal-auth" class="modal-backdrop hidden" data-close-modal="modal-auth">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="auth-title">Welcome Back</h2>
+        <button class="modal-close" data-close-modal="modal-auth">&times;</button>
+      </div>
+      <form id="auth-form">
+        <div class="form-group hidden" id="auth-name-group">
+          <label for="auth-name">Full Name</label>
+          <input type="text" id="auth-name" class="form-control" placeholder="e.g. Ali Raza" />
+        </div>
+        <div class="form-group">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" class="form-control" required placeholder="you@university.edu" />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" class="form-control" required minlength="6" placeholder="Minimum 6 characters" />
+        </div>
+        <div class="form-group hidden" id="auth-bio-group">
+          <label for="auth-bio">Short Bio (Optional)</label>
+          <input type="text" id="auth-bio" class="form-control" placeholder="What can you teach or learn?" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="auth-submit-btn">Sign In</button>
+      </form>
+      <p class="modal-switch">
+        <span id="auth-switch-text">Don't have an account?</span>
+        <button type="button" id="auth-switch-btn" class="link-btn">Sign Up</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL: OFFER SKILL -->
+  <div id="modal-skill" class="modal-backdrop hidden" data-close-modal="modal-skill">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Offer a Skill</h2>
+        <button class="modal-close" data-close-modal="modal-skill">&times;</button>
+      </div>
+      <form id="skill-form">
+        <div class="form-group">
+          <label for="skill-title">Skill Title</label>
+          <input type="text" id="skill-title" class="form-control" required placeholder="e.g. SQL Joins &amp; Database Design" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="skill-category">Category</label>
+            <select id="skill-category" class="form-control">
+              <option value="Programming">Programming</option>
+              <option value="Design">Design</option>
+              <option value="Languages">Languages</option>
+              <option value="Music">Music</option>
+              <option value="Academics">Academics</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="skill-rate">Credits / Hour</label>
+            <input type="number" id="skill-rate" class="form-control" step="0.5" min="0.5" max="5" value="1.0" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="skill-level">Level</label>
+            <select id="skill-level" class="form-control">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate" selected>Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="skill-mode">Mode</label>
+            <select id="skill-mode" class="form-control">
+              <option value="Online">Online</option>
+              <option value="In-Person">In-Person</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="skill-available-at">Available Date &amp; Time</label>
+          <input type="datetime-local" id="skill-available-at" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="skill-desc">Description</label>
+          <textarea id="skill-desc" class="form-control" rows="3" required placeholder="What will learners gain from your session?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="skill-submit-btn">Publish Skill</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BOOK SESSION -->
+  <div id="modal-book" class="modal-backdrop hidden" data-close-modal="modal-book">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="book-modal-title">Book Session</h2>
+        <button class="modal-close" data-close-modal="modal-book">&times;</button>
+      </div>
+      <p id="book-modal-meta" class="modal-meta"></p>
+      <div id="book-mentor-slot" class="mentor-slot-box hidden">
+        <span>📅 Mentor Available: <strong id="book-mentor-slot-text"></strong></span>
+        <button type="button" id="btn-use-mentor-slot" class="btn btn-secondary btn-sm">Use This Time</button>
+      </div>
+      <form id="book-form">
+        <div class="form-group">
+          <label for="book-date">Session Date &amp; Time</label>
+          <input type="datetime-local" id="book-date" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="book-duration">Duration</label>
+          <select id="book-duration" class="form-control">
+            <option value="0.5">0.5 hours (30 mins)</option>
+            <option value="1" selected>1.0 hour</option>
+            <option value="1.5">1.5 hours</option>
+            <option value="2">2.0 hours</option>
+            <option value="3">3.0 hours</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="book-notes">Notes for Mentor (Optional)</label>
+          <textarea id="book-notes" class="form-control" rows="2" placeholder="What would you like to focus on?"></textarea>
+        </div>
+        <div id="book-escrow-summary" class="escrow-box"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="book-submit-btn">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LEAVE REVIEW -->
+  <div id="modal-review" class="modal-backdrop hidden" data-close-modal="modal-review">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="review-modal-title">Rate Session</h2>
+        <button class="modal-close" data-close-modal="modal-review">&times;</button>
+      </div>
+      <form id="review-form">
+        <div class="form-group">
+          <label>Your Rating</label>
+          <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Star rating">
+            <button type="button" class="star-btn active" data-value="1">★</button>
+            <button type="button" class="star-btn active" data-value="2">★</button>
+            <button type="button" class="star-btn active" data-value="3">★</button>
+            <button type="button" class="star-btn active" data-value="4">★</button>
+            <button type="button" class="star-btn active" data-value="5">★</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="review-comment">Feedback (Optional)</label>
+          <textarea id="review-comment" class="form-control" rows="3" placeholder="Share how the session went..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="review-submit-btn">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
